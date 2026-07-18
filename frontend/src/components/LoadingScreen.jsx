@@ -16,8 +16,11 @@ const LoadingScreen = ({ onComplete }) => {
 
   return (
     <div className="loading-screen">
-      <div className="leaf-container">
-        <div className="leaf-circle">
+      <div className="loading-spinner">
+        <div className="spinner-ring ring-1"></div>
+        <div className="spinner-ring ring-2"></div>
+        <div className="spinner-ring ring-3"></div>
+        <div className="spinner-circle">
           <svg viewBox="0 0 100 100" className="leaf-svg">
             <path
               d="M50 10 C 30 20, 20 40, 25 60 C 30 80, 50 90, 50 90 C 50 90, 70 80, 75 60 C 80 40, 70 20, 50 10 Z"

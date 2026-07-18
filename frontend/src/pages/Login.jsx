@@ -9,6 +9,12 @@ const Login = ({ onLogin, language, setLanguage }) => {
   const [password, setPassword] = useState('');
   const [errors, setErrors] = useState({});
   const [loading, setLoading] = useState(false);
+  const [showAdminPopup, setShowAdminPopup] = useState(false);
+  const [tempUser, setTempUser] = useState(null);
+  const [adminFirstName, setAdminFirstName] = useState('');
+  const [adminLastName, setAdminLastName] = useState('');
+  const [adminUsername, setAdminUsername] = useState('');
+  const [adminAuthError, setAdminAuthError] = useState('');
   const navigate = useNavigate();
 
   const handleSubmit = async (e) => {
@@ -23,6 +29,15 @@ const Login = ({ onLogin, language, setLanguage }) => {
       });
 
       const user = response.data.user;
+      
+      // Check if user is admin and show confirmation popup
+      if (user.role === 'admin') {
+        setTempUser(user);
+        setShowAdminPopup(true);
+        setLoading(false);
+        return;
+      }
+      
       onLogin(user);
       navigate(`/dashboard/${user.role}`);
     } catch (err) {
@@ -37,6 +52,42 @@ const Login = ({ onLogin, language, setLanguage }) => {
     } finally {
       setLoading(false);
     }
+  };
+
+  const handleAdminConfirm = () => {
+    // Validate additional authentication fields
+    if (!adminFirstName.trim() || !adminLastName.trim() || !adminUsername.trim()) {
+      setAdminAuthError('Please fill in all authentication fields');
+      return;
+    }
+
+    // Verify the additional authentication matches the admin credentials
+    if (
+      adminFirstName.toLowerCase() === tempUser.firstName.toLowerCase() &&
+      adminLastName.toLowerCase() === tempUser.lastName.toLowerCase() &&
+      adminUsername.toLowerCase() === tempUser.username.toLowerCase()
+    ) {
+      onLogin(tempUser);
+      navigate(`/dashboard/${tempUser.role}`);
+      setShowAdminPopup(false);
+      setTempUser(null);
+      setAdminFirstName('');
+      setAdminLastName('');
+      setAdminUsername('');
+      setAdminAuthError('');
+    } else {
+      setAdminAuthError('Authentication failed. Please check your details and try again.');
+    }
+  };
+
+  const handleAdminCancel = () => {
+    setShowAdminPopup(false);
+    setTempUser(null);
+    setAdminFirstName('');
+    setAdminLastName('');
+    setAdminUsername('');
+    setAdminAuthError('');
+    setLoading(false);
   };
 
   return (
@@ -110,6 +161,68 @@ const Login = ({ onLogin, language, setLanguage }) => {
           </div>
         </div>
       </div>
+
+      {/* Admin Login Confirmation Popup */}
+      {showAdminPopup && (
+        <div className="popup-overlay">
+          <div className="popup-content admin-auth-popup">
+            <h2>Admin Access Detected</h2>
+            <p>Please provide additional authentication to proceed:</p>
+            
+            <div className="admin-auth-fields">
+              <div className="input-group">
+                <input
+                  type="text"
+                  placeholder="First Name"
+                  value={adminFirstName}
+                  onChange={(e) => {
+                    setAdminFirstName(e.target.value);
+                    setAdminAuthError('');
+                  }}
+                  className={`auth-input ${adminAuthError ? 'input-error' : ''}`}
+                />
+              </div>
+              
+              <div className="input-group">
+                <input
+                  type="text"
+                  placeholder="Last Name"
+                  value={adminLastName}
+                  onChange={(e) => {
+                    setAdminLastName(e.target.value);
+                    setAdminAuthError('');
+                  }}
+                  className={`auth-input ${adminAuthError ? 'input-error' : ''}`}
+                />
+              </div>
+              
+              <div className="input-group">
+                <input
+                  type="text"
+                  placeholder="Username"
+                  value={adminUsername}
+                  onChange={(e) => {
+                    setAdminUsername(e.target.value);
+                    setAdminAuthError('');
+                  }}
+                  className={`auth-input ${adminAuthError ? 'input-error' : ''}`}
+                />
+              </div>
+              
+              {adminAuthError && <div className="error-message">{adminAuthError}</div>}
+            </div>
+            
+            <div className="popup-buttons">
+              <button onClick={handleAdminConfirm} className="popup-button confirm-button">
+                Verify & Proceed
+              </button>
+              <button onClick={handleAdminCancel} className="popup-button cancel-button">
+                Cancel
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

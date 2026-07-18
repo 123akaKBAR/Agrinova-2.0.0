@@ -19,6 +19,8 @@ const Signup = ({ onLogin, language, setLanguage }) => {
     district: '',
     sector: '',
     crops: [],
+    customCrop: '',
+    showCustomCropInput: false,
     // Vet fields
     specialization: '',
     bio: '',
@@ -41,7 +43,7 @@ const Signup = ({ onLogin, language, setLanguage }) => {
 
   const crops = [
     'Maize', 'Beans', 'Irish Potatoes', 'Bananas', 'Cassava', 'Rice',
-    'Sorghum', 'Coffee', 'Tea', 'Tomatoes', 'Chicken', 'Goats', 'Cows'
+    'Sorghum', 'Coffee', 'Tea', 'Tomatoes', 'Chicken', 'Goats', 'Cows', 'Other'
   ];
 
   const handleChange = (e) => {
@@ -50,11 +52,27 @@ const Signup = ({ onLogin, language, setLanguage }) => {
   };
 
   const handleCropToggle = (crop) => {
+    if (crop === 'Other') {
+      setFormData(prev => ({
+        ...prev,
+        showCustomCropInput: !prev.showCustomCropInput
+      }));
+      return;
+    }
+
     setFormData(prev => ({
       ...prev,
       crops: prev.crops.includes(crop)
         ? prev.crops.filter(c => c !== crop)
         : [...prev.crops, crop]
+    }));
+  };
+
+  const handleCustomCropChange = (e) => {
+    const value = e.target.value;
+    setFormData(prev => ({
+      ...prev,
+      customCrop: value
     }));
   };
 
@@ -86,6 +104,12 @@ const Signup = ({ onLogin, language, setLanguage }) => {
 
     setLoading(true);
 
+    // Prepare crops array - include custom crop if provided
+    let finalCrops = [...formData.crops];
+    if (formData.showCustomCropInput && formData.customCrop.trim()) {
+      finalCrops.push(formData.customCrop.trim());
+    }
+
     try {
       const response = await axios.post('http://localhost:5000/api/auth/register', {
         firstName: formData.firstName,
@@ -97,7 +121,7 @@ const Signup = ({ onLogin, language, setLanguage }) => {
         role: formData.role,
         district: formData.district,
         sector: formData.sector,
-        crops: formData.crops,
+        crops: finalCrops,
         specialization: formData.specialization,
         bio: formData.bio,
         whatsappNumber: formData.whatsappNumber,
@@ -157,7 +181,6 @@ const Signup = ({ onLogin, language, setLanguage }) => {
                 <option value="farmer">Farmer</option>
                 <option value="vet">Veterinarian / Crop Specialist</option>
                 <option value="supplier">Supplier / Retailer</option>
-                <option value="admin">Admin</option>
               </select>
             </div>
 
@@ -298,13 +321,26 @@ const Signup = ({ onLogin, language, setLanguage }) => {
                       <button
                         key={crop}
                         type="button"
-                        className={`crop-button ${formData.crops.includes(crop) ? 'selected' : ''}`}
+                        className={`crop-button ${crop === 'Other' ? (formData.showCustomCropInput ? 'selected' : '') : formData.crops.includes(crop) ? 'selected' : ''}`}
                         onClick={() => handleCropToggle(crop)}
                       >
                         {crop}
                       </button>
                     ))}
                   </div>
+                  
+                  {formData.showCustomCropInput && (
+                    <div className="custom-crop-input" style={{ marginTop: '0.75rem' }}>
+                      <input
+                        type="text"
+                        placeholder="Enter your crop (e.g., Wheat, Barley, etc.)"
+                        value={formData.customCrop}
+                        onChange={handleCustomCropChange}
+                        className="auth-input"
+                        style={{ paddingLeft: '1rem' }}
+                      />
+                    </div>
+                  )}
                 </div>
               </>
             )}

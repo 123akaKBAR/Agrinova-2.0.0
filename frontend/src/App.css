@@ -1,3 +1,4 @@
+
 /* ============================================
    AGRINOVA - Global Styles
    Color Scheme: Dark Moss, Chartreuse/Cyan, Gold
@@ -31,6 +32,15 @@ body {
   overflow-x: hidden;
 }
 
+.auth-page {
+  position: relative;
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 2rem;
+}
+
 /* ============================================
    Loading Screen
    ============================================ */
@@ -48,6 +58,78 @@ body {
   justify-content: center;
   align-items: center;
   z-index: 9999;
+}
+
+.loading-spinner {
+  position: relative;
+  width: 150px;
+  height: 150px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.spinner-ring {
+  position: absolute;
+  border-radius: 50%;
+  border: 3px solid transparent;
+  animation: spin 3s linear infinite;
+}
+
+.ring-1 {
+  width: 100%;
+  height: 100%;
+  border-top-color: var(--chartreuse);
+  border-right-color: var(--chartreuse);
+  animation-duration: 3s;
+}
+
+.ring-2 {
+  width: 75%;
+  height: 75%;
+  border-bottom-color: var(--cyan);
+  border-left-color: var(--cyan);
+  animation-duration: 2s;
+  animation-direction: reverse;
+}
+
+.ring-3 {
+  width: 50%;
+  height: 50%;
+  border-top-color: var(--gold);
+  border-right-color: var(--gold);
+  animation-duration: 1.5s;
+}
+
+.spinner-circle {
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  background: rgba(74, 124, 89, 0.2);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 1;
+}
+
+.leaf-svg {
+  width: 40px;
+  height: 40px;
+  color: var(--chartreuse);
+  opacity: 1;
+  animation: leafPulse 2s ease-in-out infinite;
+  filter: drop-shadow(0 0 8px rgba(127, 255, 0, 0.8));
+}
+
+@keyframes leafPulse {
+  0%, 100% {
+    transform: scale(1);
+    opacity: 0.9;
+  }
+  50% {
+    transform: scale(1.15);
+    opacity: 1;
+  }
 }
 
 .leaf-container {
@@ -69,8 +151,9 @@ body {
 .leaf-svg {
   width: 60px;
   height: 60px;
-  color: #1a2f23;
-  opacity: 0.8;
+  color: var(--chartreuse);
+  opacity: 1;
+  filter: drop-shadow(0 0 10px rgba(127, 255, 0, 0.9));
 }
 
 .leaf {
@@ -518,6 +601,101 @@ body {
 }
 
 /* ============================================
+   Popup Styles
+   ============================================ */
+
+.popup-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.7);
+  backdrop-filter: blur(5px);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 10000;
+  animation: fadeIn 0.3s ease;
+}
+
+.popup-content {
+  background: var(--white);
+  border-radius: 20px;
+  padding: 2.5rem;
+  max-width: 500px;
+  width: 90%;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+  animation: slideUp 0.4s ease;
+  text-align: center;
+}
+
+.popup-content.admin-auth-popup {
+  max-width: 450px;
+}
+
+.popup-content.admin-auth-popup p {
+  margin-bottom: 1.5rem;
+}
+
+.admin-auth-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  margin-bottom: 2rem;
+  text-align: left;
+}
+
+.popup-content h2 {
+  color: var(--text-dark);
+  font-size: 1.8rem;
+  margin-bottom: 1rem;
+}
+
+.popup-content p {
+  color: #666;
+  font-size: 1rem;
+  margin-bottom: 2rem;
+  line-height: 1.5;
+}
+
+.popup-buttons {
+  display: flex;
+  gap: 1rem;
+  justify-content: center;
+}
+
+.popup-button {
+  padding: 0.875rem 2rem;
+  border: none;
+  border-radius: 10px;
+  font-size: 1rem;
+  font-weight: bold;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.confirm-button {
+  background: linear-gradient(135deg, var(--chartreuse), var(--cyan));
+  color: var(--moss-dark);
+}
+
+.confirm-button:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(127, 255, 0, 0.5);
+}
+
+.cancel-button {
+  background: #e0e0e0;
+  color: var(--text-dark);
+}
+
+.cancel-button:hover {
+  background: #d0d0d0;
+  transform: translateY(-2px);
+}
+
+/* ============================================
    Dashboard Styles
    ============================================ */
 
@@ -818,20 +996,3 @@ body {
   }
 }
 
-</parameter>
-<parameter=task_progress>
-- [x] Create database connection
-- [x] Explore frontend structure
-- [x] Install required dependencies
-- [x] Create folder structure
-- [x] Tone down loading screen (blur background, slow spin)
-- [x] Fix validation error display
-- [x] Add loading state for dashboard routing
-- [x] Remove unused code
-- [x] Fix Signup page error handling
-- [x] Fix form centering
-- [ ] Remove admin option from signup
-- [ ] Create admin user in database
-- [ ] Test authentication flow
-</parameter>
-</write_to_file>
